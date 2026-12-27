@@ -1,0 +1,49 @@
+name: Update profile cards
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/update-profile-svgs.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-svgs
+  cancel-in-progress: true
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Read the last published values
+        run: |
+          if git fetch -q --depth=1 origin output; then
+            git show FETCH_HEAD:stats.json > "$RUNNER_TEMP/stats.json" || rm -f "$RUNNER_TEMP/stats.json"
+          fi
+
+      - name: Draw the cards
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: PROFILE_STATS="$RUNNER_TEMP/stats.json" node scripts/generate-profile-svgs.mjs
+
+      # The cards carry a sync date, not a time, so this commits when a value
+      # changes and otherwise at most once a day.
+      - name: Publish to the output branch
+        run: |
+          if [ ! -f dist/stats.json ]; then
+            echo "No values to draw, keeping the published cards"
+            exit 0
+          fi
+          bash scripts/publish-output.sh "Update profile cards" \
+            dist/hero-dark.svg dist/hero-light.svg \
+            dist/telemetry-dark.svg dist/telemetry-light.svg \
+            dist/stats.json
