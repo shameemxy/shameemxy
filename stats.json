@@ -1,22 +1,22 @@
 {
   "syncedDate": "2026-12-28",
-  "commits": 97,
-  "publicRepos": 19,
+  "commits": 92,
+  "publicRepos": 18,
   "liveApps": 3,
   "mergedPRs": 5,
   "languages": [
     {
       "name": "TypeScript",
-      "percent": 46.2
+      "percent": 47.1
     },
     {
       "name": "JavaScript",
-      "percent": 44
+      "percent": 43
     },
     {
       "name": "Python",
-      "percent": 5.9
+      "percent": 6
     }
   ],
-  "latestRepo": "PulseTrack-App"
+  "latestRepo": "portfolio"
 }
